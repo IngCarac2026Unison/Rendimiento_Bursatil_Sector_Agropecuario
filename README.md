@@ -60,6 +60,8 @@ Adicionalmente se analizan una variedad de indicadores de la base de datos abier
 - **CONASAMI:** salario mínimo general por mes y zona (2013–2025). Salida: `data/processed/salario_minimo_mensual.csv`; diccionario en `references/diccionario_salario_minimo.md`.
 - **PROFECO (Quién es quién en los precios):** precio mensual de la tortilla de maíz por estado y giro (2015–2026). Salida: `data/processed/precio_tortilla_mensual.csv`; diccionario en `references/diccionario_precio_tortilla.md`.
 - **ENIGH (INEGI):** consumo y gasto en tortilla por hogar (2014–2024, bienal). Salida: `data/processed/enigh_tortilla_hogar.csv`; diccionario en `references/diccionario_enigh_tortilla.md`.
+- **USDA FAS PSD:** balances anuales de granos (producción, consumo, comercio, inventarios y superficie) por país y cultivo, 16 pares 1990–2025. Salida: `data/processed/balance_granos_anual.csv`; diccionario en `references/diccionario_balance_granos.md`. Se descarga con `make data_psd`.
+- **FAOSTAT (FAO):** hojas de balance de alimentos 2010–2023 por país y alimento (kcal, producción, comercio, suministro). Salidas: `data/processed/autosuficiencia_calorica_anual.csv` y `data/processed/calorias_por_alimento_mexico.csv`; diccionario en `references/diccionario_autosuficiencia_calorica.md`. Se descarga con `make data_fbs`.
 - **INPC (INEGI):** índice nacional de precios al consumidor mensual, serie general (2013 a la fecha; requiere `INEGI_API_KEY`). Salida: `data/processed/inpc_mensual.csv`; diccionario en `references/diccionario_inpc.md`. Se descarga con `make data_inpc`.
 
 ## Tipos de datos
@@ -133,6 +135,7 @@ mercados del SNIIM, los indicadores del INEGI y el rango de años de DGSIAP, en
    make data_conasami
    make data_profeco   # reprocesa los RAR, ~7 min
    make data_enigh
+   make data_pinksheet   # precio internacional de granos (Banco Mundial) y USD/MXN
    ```
 
    Equivalen a `uv run python rendimiento_bachoco/dataset.py --only <fuente>`.

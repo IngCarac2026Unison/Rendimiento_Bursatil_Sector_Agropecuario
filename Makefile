@@ -84,6 +84,24 @@ data_conasami:
 	uv run python rendimiento_bachoco/dataset.py --only conasami
 
 
+## Download, process and validate World Bank grain prices (Pink Sheet) and USD/MXN
+.PHONY: data_pinksheet
+data_pinksheet:
+	uv run python rendimiento_bachoco/dataset.py --only pinksheet
+
+
+## Download, process and validate USDA FAS PSD grain balances
+.PHONY: data_psd
+data_psd:
+	uv run python rendimiento_bachoco/dataset.py --only psd
+
+
+## Download, process and validate FAOSTAT food balance sheets (kcal and self-sufficiency)
+.PHONY: data_fbs
+data_fbs:
+	uv run python rendimiento_bachoco/dataset.py --only fbs
+
+
 ## Download, process and validate PROFECO tortilla prices (~7 min)
 .PHONY: data_profeco
 data_profeco:
@@ -130,3 +148,15 @@ help:
 .PHONY: historia1
 historia1:
 	uv run python -m rendimiento_bachoco.historia1
+
+
+## Regenera las figuras de la historia de datos 2
+.PHONY: historia2
+historia2:
+	uv run python -m rendimiento_bachoco.historia2
+
+
+## Regenera las figuras de la historia de datos 3
+.PHONY: historia3
+historia3:
+	uv run python -m rendimiento_bachoco.historia3

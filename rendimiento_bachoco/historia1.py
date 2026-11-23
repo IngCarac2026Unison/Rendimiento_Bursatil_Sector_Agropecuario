@@ -1,4 +1,4 @@
-"""Historia de datos 1: regenera las figuras de "¿Quién paga el maíz caro?"."""
+"""Historia de datos 1: regenera las figuras de "El que siembra el maíz"."""
 
 from loguru import logger
 import matplotlib.pyplot as plt
@@ -7,7 +7,8 @@ import typer
 
 from rendimiento_bachoco.config import FIGURES_DIR, PROCESSED_DATA_DIR
 from rendimiento_bachoco.plots import (
-    grafica_tortilla_cadena,
+    grafica_abanico,
+    grafica_parcela,
     grafica_tortillas_cadena_comparadas,
     guardar_figura,
 )
@@ -21,6 +22,11 @@ def cargar_cadena() -> pd.DataFrame:
     return pd.read_csv(PROCESSED_DATA_DIR / "cadena_maiz_anual.csv").set_index("anio")
 
 
+def cargar_productor_internacional() -> pd.DataFrame:
+    ruta = PROCESSED_DATA_DIR / "cadena_productor_internacional_anual.csv"
+    return pd.read_csv(ruta).set_index("anio")
+
+
 @app.command()
 def main() -> None:
     cadena = cargar_cadena()
@@ -28,15 +34,22 @@ def main() -> None:
         a: tuple(float(cadena.loc[a, c]) for c in ("productor", "mayorista", "tortilla"))
         for a in (ANIO_INICIAL, ANIO_FINAL)
     }
-
-    for anio, (p, m, t) in precios.items():
-        fig, ax = plt.subplots(figsize=(7, 5.2), facecolor="#fbf6ea")
-        grafica_tortilla_cadena(anio, p, m, t, ax=ax)
-        guardar_figura(fig, f"historia1_tortilla_cadena_{anio}", svg=True)
-        plt.close(fig)
-
     fig = grafica_tortillas_cadena_comparadas(precios)
     guardar_figura(fig, "historia1_tortilla_cadena_comparadas", svg=True)
+    plt.close(fig)
+
+    datos = cargar_productor_internacional().loc[ANIO_INICIAL:ANIO_FINAL]
+    anios = [int(a) for a in datos.index]
+
+    fig = grafica_parcela(
+        anios, datos["ingreso_ha_riego"].tolist(), float(datos["costo_ha_fira"].iloc[0])
+    )
+    guardar_figura(fig, "historia1_parcela")
+    plt.close(fig)
+
+    serie = {c: datos[c].tolist() for c in ("internacional", "productor", "mayorista", "tortilla")}
+    fig = grafica_abanico(serie, anios)
+    guardar_figura(fig, "historia1_abanico")
     plt.close(fig)
 
     logger.success(f"Figuras en {FIGURES_DIR}")

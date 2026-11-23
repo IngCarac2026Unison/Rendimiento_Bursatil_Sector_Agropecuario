@@ -1,14 +1,17 @@
-# Guion: ¿Quién paga el maíz caro?
+# Guion: El que siembra el maíz
 
-Duración objetivo: menos de 5 minutos, 8 diapositivas. Archivo: `historia1_presentacion.html` (flechas o teclado para avanzar).
+Duración objetivo: menos de 5 minutos, 9 diapositivas. Archivo: `historia1_presentacion.html` (flechas o teclado para avanzar). Artículo: `historia1.html`.
 
 | # | Diapositiva | Qué decir | Tiempo |
 |---|---|---|---|
-| 1 | Portada | Entre 2020 y 2023 el maíz se encareció. Pregunta: ¿quién paga? Seguimos el precio del campo a la tortilla. La tortilla de la imagen está partida por eslabón. | 30 s |
-| 2 | El choque | El maíz mayorista pasó de 6.58 a 10.39 pesos por kilo entre 2020 y 2023 (+58 %). Tras la invasión a Ucrania subió 16 % en tres meses. | 30 s |
-| 3 | La cadena | Productor, mayorista y tortilla suben juntos. De bajada, el productor cae y los otros dos se quedan arriba. En 2022 la tortilla solo tiene tres meses de datos. | 35 s |
-| 4 | La empresa | Gruma ganó 24, 13, 3 y 22 % en 2020–2023. La correlación mensual con el maíz va de −0.10 a 0.14 y no es significativa. Solo Ucrania movió ambas series. | 35 s |
-| 5 | El agricultor | Su precio subió 49 % y bajó 17 %; el mayorista subió 58 % y bajó 5 %. Su parte del precio mayorista pasó de 66 % a 52 %; la diferencia, de 2.00 a 4.73 pesos (2.4 veces). Incluye flete y acopio. En términos reales: productor +24 % y −24 %; mayorista +31 % y −12 %. | 40 s |
-| 6 | Sinaloa | La producción cayó de 6.7 a 2.3 millones de toneladas y el precio por tonelada no compensó: 6,749 en 2022, 4,573 en 2024, 5,808 en 2025. | 30 s |
-| 7 | El consumidor | La tortilla subió 45 % y 5 % más después en pesos corrientes; en términos reales, +20 % y −3 %, y el productor −24 %. Rebanadas de 2018 y 2025 como referencia de escala. Una frase de contexto: pasó de 8.7 % a 4.0 % del salario mínimo porque el salario subió más rápido. | 45 s |
-| 8 | Cierre | Los dos extremos absorbieron el choque. Alcance descriptivo, sin causalidad. Fuentes y equipo al pie. | 35 s |
+| 1 | Portada | ¿Quién paga el maíz caro? Lo miramos desde la parcela. La tortilla está partida por eslabón: el productor pasó de 26 % del kilo de tortilla en 2018 a 21 % en 2025. | 25 s |
+| 2 | La parcela | Productor de riego ilustrativo, hecho con promedios; no es una persona. En 2023 el ingreso por hectárea cubría 111 % del costo de FIRA (~$52,000, sin renta de tierra); en 2025, 80 %. Habría necesitado ~10.1 t/ha y obtuvo 8.1. Vale para riego comercial, no para temporal. | 35 s |
+| 3 | Él no pone el precio | Chicago más una base. El precio al productor sigue al internacional: correlación de 0.82 en cambios anuales (siete datos). La base implícita fue 1.22 en 2018, 1.01 en 2022 y 1.32 en 2025. | 30 s |
+| 4 | Sube por el elevador | Transmisión asimétrica de precios. Internacional +27 % y −13 %; productor +49 % y −17 %; mayorista +58 % y −5 %; tortilla +45 % y +5 %. En términos reales, en la bajada: productor −24 %, tortilla −3 %. La parte del productor en el mayorista cayó de 66 % a 52 %. | 40 s |
+| 5 | Del otro lado del mostrador | Gruma vende entre 50 y 90 % de la harina según la región (Cofece, 2024) y la resolución de 2026 le atribuye ~70 %. En bolsa casi no se movió: +24, +13, +3 y +22 % en 2020–2023. | 30 s |
+| 6 | Sinaloa | La cosecha cayó de 6.7 a 2.3 millones de toneladas y el precio no compensó. México importó ~24.6 Mt en 2025, más de 95 % de EE. UU. | 25 s |
+| 7 | No es solo México | Colombia, Japón, Filipinas, India, Sudáfrica y EE. UU.: casos distintos con un patrón común, pocos compradores y un productor que absorbe la baja. | 35 s |
+| 8 | Cómo nos afecta | La tortilla no baja, crece la dependencia, hay menos productores en riesgo y hay protestas: octubre de 2025 y noviembre de 2026. Contexto: la tortilla pasó de 8.7 % a 4.0 % del salario mínimo. | 35 s |
+| 9 | Lo que otros han hecho | Directiva de la UE, reglas del USDA, remedios antimonopolio y precio de garantía: opciones observadas, no recomendaciones. Alcance descriptivo. Fuentes y equipo al pie. | 30 s |
+
+Total: 4 min 45 s.

@@ -18,8 +18,11 @@ from rendimiento_bachoco.quality.inegi import validate_inegi
 from rendimiento_bachoco.quality.conasami import validate_conasami
 from rendimiento_bachoco.quality.dgsiap import validate_dgsiap
 from rendimiento_bachoco.quality.enigh import validate_enigh
+from rendimiento_bachoco.quality.fbs import validate_fbs
 from rendimiento_bachoco.quality.inpc import validate_inpc
+from rendimiento_bachoco.quality.pinksheet import validate_pinksheet
 from rendimiento_bachoco.quality.profeco import validate_profeco
+from rendimiento_bachoco.quality.psd import validate_psd
 from rendimiento_bachoco.sources.conasami import download_conasami, process_conasami
 from rendimiento_bachoco.sources.dgsiap import (
     download_dgsiap,
@@ -32,6 +35,11 @@ from rendimiento_bachoco.sources.enigh import (
     download_enigh,
     process_enigh,
 )
+from rendimiento_bachoco.sources.pinksheet import (
+    download_pinksheet,
+    download_tipo_cambio,
+    process_pinksheet,
+)
 from rendimiento_bachoco.sources.profeco import (
     INTERIM_PATH as PROFECO_INTERIM_PATH,
     PROCESSED_PATH as PROFECO_PROCESSED_PATH,
@@ -39,15 +47,26 @@ from rendimiento_bachoco.sources.profeco import (
     download_profeco,
     process_profeco,
 )
+from rendimiento_bachoco.sources.fbs import download_fbs, process_fbs
 from rendimiento_bachoco.sources.inegi import download_inegi_data, process_inegi_data
 from rendimiento_bachoco.sources.inpc import INPC_INDICADORES, download_inpc, process_inpc
+from rendimiento_bachoco.sources.psd import download_psd, process_psd
 from rendimiento_bachoco.sources.sniim import download_sniim_data
 from rendimiento_bachoco.sources.yahoo import download_finance_data, process_finance_data
 
 CONASAMI_RAW_PATH = RAW_DATA_DIR / "CONASAMI" / "salarios_minimos_2009_2026.xlsx"
 CONASAMI_PROCESSED_PATH = PROCESSED_DATA_DIR / "salario_minimo_mensual.csv"
+PINKSHEET_RAW_PATH = RAW_DATA_DIR / "PinkSheet" / "CMO-Historical-Data-Monthly.xlsx"
+TIPO_CAMBIO_RAW_DIR = RAW_DATA_DIR / "TipoCambioYahoo"
+PINKSHEET_PROCESSED_PATH = PROCESSED_DATA_DIR / "precio_internacional_granos_mensual.csv"
 INPC_RAW_DIR = RAW_DATA_DIR / "INEGI" / "INPC"
 INPC_PROCESSED_PATH = PROCESSED_DATA_DIR / "inpc_mensual.csv"
+PSD_RAW_DIR = RAW_DATA_DIR / "USDA_PSD"
+PSD_PROCESSED_PATH = PROCESSED_DATA_DIR / "balance_granos_anual.csv"
+FBS_RAW_DIR = RAW_DATA_DIR / "FAOSTAT"
+FBS_INTERIM_PATH = INTERIM_DATA_DIR / "FAOSTAT" / "fbs_filtrado.parquet"
+FBS_PROCESSED_PATH = PROCESSED_DATA_DIR / "autosuficiencia_calorica_anual.csv"
+FBS_MEXICO_PATH = PROCESSED_DATA_DIR / "calorias_por_alimento_mexico.csv"
 
 app = typer.Typer()
 
@@ -68,7 +87,7 @@ def _run_steps(steps: dict[str, Callable[[], None]], description: str) -> list[s
 def main(
     only: Annotated[
         str | None,
-        typer.Option(help="Corre solo los pasos de una fuente (p. ej. CONASAMI, PROFECO, ENIGH, INPC)."),
+        typer.Option(help="Corre solo los pasos de una fuente (p. ej. CONASAMI, PROFECO, ENIGH, INPC, PINKSHEET, PSD, FBS)."),
     ] = None,
 ) -> None:
 
@@ -116,7 +135,11 @@ def main(
         "CONASAMI": lambda: download_conasami(CONASAMI_RAW_PATH),
         "PROFECO": lambda: download_profeco(PROFECO_RAW_DIR),
         "ENIGH": lambda: download_enigh(ENIGH_RAW_DIR),
+        "PINKSHEET (precios)": lambda: download_pinksheet(PINKSHEET_RAW_PATH),
+        "PINKSHEET (tipo de cambio)": lambda: download_tipo_cambio(TIPO_CAMBIO_RAW_DIR),
         "INPC": lambda: download_inpc(INPC_RAW_DIR, INPC_INDICADORES),
+        "PSD": lambda: download_psd(PSD_RAW_DIR),
+        "FBS (FAOSTAT)": lambda: download_fbs(FBS_RAW_DIR),
     }
 
     # SNIIM se procesa aparte en rendimiento_bachoco/process_sniim.py (ver README).
@@ -140,7 +163,14 @@ def main(
             PROFECO_RAW_DIR, PROFECO_PROCESSED_PATH.parent, PROFECO_INTERIM_PATH
         ),
         "ENIGH": lambda: process_enigh(ENIGH_RAW_DIR, ENIGH_PROCESSED_PATH),
+        "PINKSHEET": lambda: process_pinksheet(
+            PINKSHEET_RAW_PATH, TIPO_CAMBIO_RAW_DIR, PINKSHEET_PROCESSED_PATH
+        ),
         "INPC": lambda: process_inpc(INPC_RAW_DIR, INPC_PROCESSED_PATH),
+        "PSD": lambda: process_psd(PSD_RAW_DIR, PSD_PROCESSED_PATH),
+        "FBS": lambda: process_fbs(
+            FBS_RAW_DIR, FBS_INTERIM_PATH, FBS_PROCESSED_PATH, FBS_MEXICO_PATH
+        ),
     }
 
     # Solo la fuente financiera tiene validación de calidad por ahora.
@@ -164,7 +194,10 @@ def main(
         "CONASAMI (tidy)": lambda: validate_conasami(CONASAMI_PROCESSED_PATH),
         "PROFECO (tidy)": lambda: validate_profeco(PROFECO_PROCESSED_PATH),
         "ENIGH (tidy)": lambda: validate_enigh(ENIGH_PROCESSED_PATH),
+        "PINKSHEET (tidy)": lambda: validate_pinksheet(PINKSHEET_PROCESSED_PATH),
         "INPC (tidy)": lambda: validate_inpc(INPC_PROCESSED_PATH),
+        "PSD (tidy)": lambda: validate_psd(PSD_PROCESSED_PATH),
+        "FBS (tidy)": lambda: validate_fbs(FBS_PROCESSED_PATH),
     }
 
     if only:
