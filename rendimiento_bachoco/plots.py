@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from matplotlib.animation import FuncAnimation
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.patches import (
@@ -198,6 +199,112 @@ def grafica_tortillas_cadena_comparadas(datos: dict[int, tuple[float, float, flo
         color=TINTA_SUAVE,
     )
     fig.tight_layout(rect=(0, 0.05, 1, 1))
+    return fig
+
+
+def grafica_tortilla_cadena_barras(datos: dict[int, tuple[float, float, float]]) -> Figure:
+    """Barras apiladas al 100 %: el kilo de tortilla de cada año partido por eslabón; datos: año a (productor, mayorista, tortilla)."""
+    anios = list(datos)
+    fig, ax = plt.subplots(figsize=(11, 2.0 + 1.3 * len(anios)), facecolor=FONDO)
+    ax.set_facecolor(FONDO)
+    alto = 0.52
+    texto_claro = {"productor": "white", "mayorista": TINTA, "tortilla": "white"}
+    bordes: list[list[float]] = []
+    for i, anio in enumerate(anios):
+        y = len(anios) - 1 - i
+        p, m, t = datos[anio]
+        tramos = {"productor": p, "mayorista": m - p, "tortilla": t - m}
+        inicio = 0.0
+        cortes = []
+        for clave, valor in tramos.items():
+            ancho = valor / t * 100
+            ax.barh(
+                y, ancho, left=inicio, height=alto, color=ESLABONES[clave][0],
+                edgecolor=FONDO, lw=2.4, zorder=2,
+            )
+            ax.text(
+                inicio + ancho / 2, y, f"${valor:.2f}\n{ancho:.0f} %", ha="center", va="center",
+                fontsize=12, fontweight="bold", color=texto_claro[clave], linespacing=1.25, zorder=3,
+            )
+            inicio += ancho
+            cortes.append(inicio)
+        bordes.append(cortes[:-1])
+        ax.text(-2.5, y + 0.09, f"{anio}", ha="right", va="bottom", fontsize=22,
+                fontweight="bold", color=TINTA)
+        ax.text(-2.5, y - 0.03, f"1 kg de tortilla = ${t:.2f}", ha="right", va="top",
+                fontsize=12, color=TINTA_SUAVE)
+    # Líneas que unen los cortes entre eslabones de un año al siguiente
+    for i in range(len(anios) - 1):
+        y_arriba = len(anios) - 1 - i - alto / 2
+        for x0, x1 in zip(bordes[i], bordes[i + 1], strict=True):
+            ax.plot([x0, x1], [y_arriba, y_arriba - 1 + alto], color=TINTA_SUAVE,
+                    lw=1.2, ls=(0, (2, 2)), zorder=1)
+    ax.set_xlim(0, 100)
+    ax.set_ylim(-0.55, len(anios) - 0.45)
+    ax.axis("off")
+    fig.legend(
+        handles=[Patch(color=ESLABONES[c][0], label=ETIQUETAS[c]) for c in ESLABONES],
+        loc="upper center", ncol=3, frameon=False, fontsize=12,
+        bbox_to_anchor=(0.6, 0.98), handlelength=1.4, labelcolor=TINTA,
+    )
+    fig.text(
+        0.5, 0.03,
+        "Precios por kilo, pesos corrientes. Cada barra es el 100 % del precio del kilo de tortilla de ese año.",
+        ha="center", fontsize=10, color=TINTA_SUAVE,
+    )
+    fig.subplots_adjust(left=0.22, right=0.97, top=0.82, bottom=0.14)
+    return fig
+
+
+def grafica_tortilla_cadena_columnas(datos: dict[int, tuple[float, float, float]]) -> Figure:
+    """Columnas apiladas al 100 %: versión vertical de grafica_tortilla_cadena_barras, con el productor abajo."""
+    anios = list(datos)
+    fig, ax = plt.subplots(figsize=(3.4 + 2.6 * len(anios), 8.2), facecolor=FONDO)
+    ax.set_facecolor(FONDO)
+    ancho_col = 0.56
+    texto_claro = {"productor": "white", "mayorista": TINTA, "tortilla": "white"}
+    bordes: list[list[float]] = []
+    for x, anio in enumerate(anios):
+        p, m, t = datos[anio]
+        tramos = {"productor": p, "mayorista": m - p, "tortilla": t - m}
+        inicio = 0.0
+        cortes = []
+        for clave, valor in tramos.items():
+            alto = valor / t * 100
+            ax.bar(
+                x, alto, bottom=inicio, width=ancho_col, color=ESLABONES[clave][0],
+                edgecolor=FONDO, lw=2.4, zorder=2,
+            )
+            ax.text(
+                x, inicio + alto / 2, f"${valor:.2f}\n{alto:.0f} %", ha="center", va="center",
+                fontsize=13, fontweight="bold", color=texto_claro[clave], linespacing=1.25, zorder=3,
+            )
+            inicio += alto
+            cortes.append(inicio)
+        bordes.append(cortes[:-1])
+        ax.text(x, 111, f"{anio}", ha="center", va="bottom", fontsize=22,
+                fontweight="bold", color=TINTA)
+        ax.text(x, 103, f"1 kg de tortilla = ${t:.2f}", ha="center", va="bottom",
+                fontsize=12, color=TINTA_SUAVE)
+    # Líneas que unen los cortes entre eslabones de un año al siguiente
+    for i in range(len(anios) - 1):
+        for y0, y1 in zip(bordes[i], bordes[i + 1], strict=True):
+            ax.plot([i + ancho_col / 2, i + 1 - ancho_col / 2], [y0, y1], color=TINTA_SUAVE,
+                    lw=1.2, ls=(0, (2, 2)), zorder=1)
+    ax.set_xlim(-0.5, len(anios) - 0.5)
+    ax.set_ylim(0, 122)
+    ax.axis("off")
+    fig.legend(
+        handles=[Patch(color=ESLABONES[c][0], label=ETIQUETAS[c]) for c in reversed(ESLABONES)],
+        loc="center left", frameon=False, fontsize=12, bbox_to_anchor=(0.73, 0.45),
+        handlelength=1.4, labelcolor=TINTA, labelspacing=1.2,
+    )
+    fig.text(
+        0.5, 0.025,
+        "Precios por kilo, pesos corrientes.\nCada columna es el 100 % del precio del kilo de tortilla de ese año.",
+        ha="center", fontsize=10, color=TINTA_SUAVE, linespacing=1.4,
+    )
+    fig.subplots_adjust(left=0.03, right=0.72, top=0.97, bottom=0.09)
     return fig
 
 
@@ -416,6 +523,62 @@ def _dibujar_mazorca(ax: Axes, pct: float, rng: np.random.Generator) -> None:
     ax.set_ylim(-0.4, 1.8)
     ax.set_aspect("equal")
     ax.axis("off")
+
+
+def _animar_mazorca(
+    datos: dict[int, float],
+    retraso_ms: int = 400,
+    duracion_s: float | None = None,
+    semilla: int = 11,
+) -> FuncAnimation:
+    """Una mazorca animada: cada cuadro es un año y los granos dorados son su producción nacional (%).
+
+    datos: año a autosuficiencia en %. Un cuadro por año, en orden cronológico.
+    retraso_ms: tiempo que se muestra cada cuadro, en milisegundos.
+    duracion_s: duración total de la animación en segundos; si se da, sustituye a retraso_ms
+        y el retraso por cuadro pasa a ser duracion_s / número de años.
+    Para guardarla: ``anim.save("mazorca.gif", writer="pillow")`` (los fps salen del retraso).
+    """
+    anios = sorted(datos)
+    if duracion_s is not None:
+        retraso_ms = round(duracion_s * 1000 / len(anios))
+    rng = np.random.default_rng(semilla)
+    fig, ax = plt.subplots(figsize=(5.2, 6.6), facecolor=FONDO)
+    _dibujar_mazorca(ax, 0.0, rng)
+    # Los granos son las únicas elipses de la mazorca y se agregan de la base a la punta
+    granos = [p for p in ax.patches if isinstance(p, Ellipse)]
+    texto_anio = ax.text(0, 1.66, "", ha="center", fontsize=24, fontweight="bold", color=TINTA)
+    texto_pct = ax.text(
+        0, -0.3, "", ha="center", fontsize=40, fontweight="bold", color=ORO_GRANO[1]
+    )
+    fig.legend(
+        handles=[
+            Patch(facecolor=ORO_GRANO[0], edgecolor=ORO_GRANO[1], label="Producción nacional"),
+            Patch(facecolor=GRIS_GRANO[0], edgecolor=GRIS_GRANO[1], label="Importado"),
+        ],
+        loc="lower center",
+        ncol=2,
+        frameon=False,
+        fontsize=13,
+        labelcolor=TINTA,
+        bbox_to_anchor=(0.5, 0.0),
+    )
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+
+    def cuadro(i: int) -> list:
+        anio = anios[i]
+        pct = datos[anio]
+        # Misma regla que _dibujar_mazorca; se acota a [0, 100] por si hay excedente exportable
+        n_oro = round(min(max(pct, 0.0), 100.0) / 100 * len(granos))
+        for k, grano in enumerate(granos):
+            color, borde = ORO_GRANO if k < n_oro else GRIS_GRANO
+            grano.set_facecolor(color)
+            grano.set_edgecolor(borde)
+        texto_anio.set_text(f"{anio}")
+        texto_pct.set_text(f"{pct:.1f} %")
+        return [*granos, texto_anio, texto_pct]
+
+    return FuncAnimation(fig, cuadro, frames=len(anios), interval=retraso_ms, repeat=True)
 
 
 def grafica_mazorca_comparada(datos: dict[int, float], semilla: int = 11) -> Figure:
@@ -759,8 +922,13 @@ def grafica_tres_cifras(
     return fig
 
 
-def grafica_circulo_maiz(pasos: list[tuple[str, str]]) -> Figure:
-    """Cinco pasos en círculo: cada caja es un eslabón y las flechas marcan el orden en que se encadenan."""
+def grafica_circulo_maiz(
+    pasos: list[tuple[str, str]], centro: str | None = "Un ciclo\nque se repite"
+) -> Figure:
+    """Cinco pasos en círculo: cada caja es un eslabón y las flechas marcan el orden en que se encadenan.
+
+    Con ``centro=None`` el centro del círculo queda vacío.
+    """
     fig, ax = plt.subplots(figsize=(10, 9), facecolor=FONDO)
     ax.set_facecolor(FONDO)
     ax.set_xlim(-2.3, 2.3)
@@ -770,6 +938,7 @@ def grafica_circulo_maiz(pasos: list[tuple[str, str]]) -> Figure:
 
     n = len(pasos)
     angulos = [90 - k * 360 / n for k in range(n)]
+    titulos = []
     for k, (titulo, detalle) in enumerate(pasos):
         a = np.radians(angulos[k])
         x, y = 1.55 * np.cos(a), 1.55 * np.sin(a)
@@ -785,7 +954,7 @@ def grafica_circulo_maiz(pasos: list[tuple[str, str]]) -> Figure:
                 zorder=2,
             )
         )
-        ax.text(
+        texto_titulo = ax.text(
             x,
             y + 0.2,
             titulo,
@@ -796,6 +965,7 @@ def grafica_circulo_maiz(pasos: list[tuple[str, str]]) -> Figure:
             color=TINTA,
             zorder=3,
         )
+        titulos.append((texto_titulo, x, y))
         ax.text(
             x,
             y - 0.1,
@@ -823,17 +993,27 @@ def grafica_circulo_maiz(pasos: list[tuple[str, str]]) -> Figure:
                 zorder=1,
             )
         )
-    ax.text(
-        0,
-        0,
-        "Un ciclo\nque se repite",
-        ha="center",
-        va="center",
-        fontsize=14,
-        color=TINTA,
-        fontweight="bold",
-    )
+    if centro:
+        ax.text(
+            0,
+            0,
+            centro,
+            ha="center",
+            va="center",
+            fontsize=14,
+            color=TINTA,
+            fontweight="bold",
+        )
     fig.tight_layout()
+    # Si un título no cabe en su caja (con margen), se reduce la letra hasta que quepa.
+    renderer = fig.canvas.get_renderer()
+    for texto_titulo, x, y in titulos:
+        (x0, _), (x1, _) = ax.transData.transform([(x - 0.62, y), (x + 0.62, y)])
+        while (
+            texto_titulo.get_window_extent(renderer).width > x1 - x0
+            and texto_titulo.get_fontsize() > 8
+        ):
+            texto_titulo.set_fontsize(texto_titulo.get_fontsize() - 0.5)
     return fig
 
 

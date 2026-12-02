@@ -9,6 +9,8 @@ from rendimiento_bachoco.config import FIGURES_DIR, PROCESSED_DATA_DIR
 from rendimiento_bachoco.plots import (
     grafica_circulo_maiz,
     grafica_quien_compra,
+    grafica_tortilla_cadena_barras,
+    grafica_tortilla_cadena_columnas,
     grafica_tres_cifras,
     guardar_figura,
 )
@@ -86,6 +88,49 @@ def main() -> None:
     ]
     fig = grafica_circulo_maiz(pasos)
     guardar_figura(fig, "historia3_circulo")
+    plt.close(fig)
+
+    # Versión para el reel: mismas cifras en lenguaje llano y sin texto al centro.
+    # Precio internacional: maíz amarillo US No. 2, FOB Golfo (Banco Mundial), en pesos por kg.
+    intl = productor["internacional"]
+    intl_cambio = (intl[2025] / intl[2022] - 1) * 100
+    # "\$" evita que matplotlib lea el signo de pesos como modo matemático.
+    pasos_reel = [
+        (
+            "El maíz se paga más barato",
+            f"\\${cadena.loc[2025, 'productor']:.2f} por kilo en 2025,\n{abs(precio_cambio):.0f} % menos que en 2022",
+        ),
+        (
+            "Ingreso baja",
+            f"En riego, por cada \\$100 de costo\nregresaban \\${riego_2023:.0f} en 2023\ny \\${riego_2025:.0f} en 2025",
+        ),
+        (
+            "La parcela casi no crece",
+            f"Se siembra {sup_cambio:.1f} % más que en 1990\nCada hectárea da {maiz.loc[2025, 'rendimiento_t_ha']:.1f} t\n(en EE. UU., {rend_eu:.1f} t)",
+        ),
+        (
+            "Suben importaciones",
+            f"De {importaciones_18:.1f} millones de toneladas\nen 2018 a {importaciones_25:.1f} millones en 2025",
+        ),
+        (
+            "El extranjero lidera el precio",
+            f"De 2022 a 2025, el precio\ninternacional bajó {abs(intl_cambio):.0f} %\ny el del productor, {abs(precio_cambio):.0f} %",
+        ),
+    ]
+    fig = grafica_circulo_maiz(pasos_reel, centro=None)
+    guardar_figura(fig, "historia3_circulo_reel")
+    plt.close(fig)
+
+    # Versión en barras del kilo de tortilla partido (la de pastel queda en historia1)
+    precios = {
+        a: tuple(float(cadena.loc[a, c]) for c in ("productor", "mayorista", "tortilla"))
+        for a in (2018, 2025)
+    }
+    fig = grafica_tortilla_cadena_barras(precios)
+    guardar_figura(fig, "historia3_tortilla_cadena_barras", svg=True)
+    plt.close(fig)
+    fig = grafica_tortilla_cadena_columnas(precios)
+    guardar_figura(fig, "historia3_tortilla_cadena_columnas", svg=True)
     plt.close(fig)
 
     fig = grafica_quien_compra(list(DESTINOS_VENTA), list(DESTINOS_VENTA.values()))

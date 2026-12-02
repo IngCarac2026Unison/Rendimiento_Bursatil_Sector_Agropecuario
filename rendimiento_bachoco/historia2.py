@@ -7,6 +7,7 @@ import typer
 
 from rendimiento_bachoco.config import FIGURES_DIR, PROCESSED_DATA_DIR
 from rendimiento_bachoco.plots import (
+    _animar_mazorca,
     grafica_autosuficiencia_calorica,
     grafica_autosuficiencia_mexico,
     grafica_autosuficiencia_pares,
@@ -38,6 +39,11 @@ def main() -> None:
     )
     guardar_figura(fig, "historia2_mazorca_comparada", svg=True)
     plt.close(fig)
+
+    anim = _animar_mazorca(aut.loc[ANIO_INICIAL:ANIO_FINAL].to_dict(), duracion_s=18)
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    anim.save(FIGURES_DIR / "historia2_mazorca_animada.gif", writer="pillow", dpi=100)
+    plt.close()  # la figura de la animación es la figura actual
 
     anios = list(range(ANIO_INICIAL, ANIO_FINAL + 1))
     hitos = [
